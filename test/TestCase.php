@@ -5,6 +5,19 @@ namespace Policyreporter\LazyBase;
 require_once('test/Constraint/Throws.php');
 require_once('vendor/autoload.php');
 
+// The library throws the host app's \Exception\ classes and leaves loading
+// them to the app's autoloader. These tests borrow them from a policyr
+// checkout next to this one, as they borrow its config.test.ini.php.
+spl_autoload_register(function (string $class): void {
+    if (strncmp($class, 'Exception\\', 10) !== 0) {
+        return;
+    }
+    $file = '../policyr/module/Exception/src/' . str_replace('\\', '/', $class) . '.php';
+    if (is_file($file)) {
+        require $file;
+    }
+});
+
 class TestCase extends \PHPUnit\Framework\TestCase
 {
     private static $ini = null;
